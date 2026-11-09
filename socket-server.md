@@ -63,7 +63,7 @@ The `open_for_user` tool broadcasts a generic file-opening request when the user
 }
 ```
 
-Forwarded events are `agent_*`, `turn_*`, `message_*`, `tool_execution_*`, and `ui_prompt_start`, plus model/thinking changes and compaction results. When `@gotgenes/pi-permission-system` is installed, its documented `permissions:ui_prompt` event is forwarded immediately before its permission UI opens. On normal session shutdown the server sends one `session_shutdown` event and closes subscribers.
+Forwarded events are `agent_*`, `turn_*`, `message_*`, `tool_execution_*`, and `ui_prompt_start`, plus model/thinking changes and compaction lifecycle events (`session_before_compact`, `session_compact`, and `session_compact_failed`). When `@gotgenes/pi-permission-system` is installed, its documented `permissions:ui_prompt` event is forwarded immediately before its permission UI opens. On normal session shutdown the server sends one `session_shutdown` event and closes subscribers.
 
 ### Send a prompt
 

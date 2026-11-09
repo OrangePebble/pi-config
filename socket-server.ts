@@ -45,6 +45,7 @@ const EVENT_NAMES = [
   "agent_end",
   "agent_settled",
   "ui_prompt_start",
+  "ui_prompt_end",
   "turn_start",
   "turn_end",
   "message_start",
@@ -56,6 +57,7 @@ const EVENT_NAMES = [
   "session_info_changed",
   "model_select",
   "thinking_level_select",
+  "session_before_compact",
   "session_compact",
   "session_compact_failed",
 ] as const;
