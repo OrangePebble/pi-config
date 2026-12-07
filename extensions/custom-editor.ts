@@ -1,6 +1,9 @@
 // Slop made by asking AI to copy pi-omp-theme and change it
 
-import { CustomEditor, type ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import {
+  CustomEditor,
+  type ExtensionAPI,
+} from "@earendil-works/pi-coding-agent";
 import {
   truncateToWidth,
   type TuiMouseEvent,
@@ -34,7 +37,12 @@ function stripLeadingVisibleChars(line: string, count: number): string {
           const byte = line[index++] ?? "";
           if (byte >= "@" && byte <= "~") break;
         }
-      } else if (introducer === "]" || introducer === "_" || introducer === "^" || introducer === "P") {
+      } else if (
+        introducer === "]" ||
+        introducer === "_" ||
+        introducer === "^" ||
+        introducer === "P"
+      ) {
         index++;
         while (index < line.length) {
           const byte = line[index++] ?? "";
@@ -86,7 +94,10 @@ class OmpPromptEditor extends CustomEditor {
     this.renderedInputLineCount = body.length;
     const dropdown = nativeLines.slice(bottomBorderIndex + 1);
     const inputLines = body.map((line, index) => {
-      const text = index === 0 && bashHidden > 0 ? stripLeadingVisibleChars(line, bashHidden) : line;
+      const text =
+        index === 0 && bashHidden > 0
+          ? stripLeadingVisibleChars(line, bashHidden)
+          : line;
       return fitWidth(`${index === 0 ? prefix : continuation}${text}`, width);
     });
 
@@ -108,7 +119,8 @@ class OmpPromptEditor extends CustomEditor {
     // them to a text column. Dropdown rows are not indented, so leave those
     // coordinates unchanged.
     const padding = event.width < 50 ? 0 : 1;
-    const promptWidth = visibleWidth(this.leadingBangCount() > 0 ? "\uf12a" : "❯") + 1;
+    const promptWidth =
+      visibleWidth(this.leadingBangCount() > 0 ? "\uf12a" : "❯") + 1;
     const prefixWidth = padding + promptWidth;
     const innerWidth = Math.max(1, event.width - promptWidth - padding * 2);
     const isInputRow = event.y > 0 && event.y <= this.renderedInputLineCount;
@@ -135,8 +147,13 @@ class OmpPromptEditor extends CustomEditor {
     while (text[start] === " " || text[start] === "\t") start++;
 
     const cursor = this.getCursor();
-    const cursorColumn = cursor.line === 0 ? cursor.col : Number.POSITIVE_INFINITY;
-    return Math.min(this.leadingBangCount(), 2, Math.max(0, cursorColumn - start));
+    const cursorColumn =
+      cursor.line === 0 ? cursor.col : Number.POSITIVE_INFINITY;
+    return Math.min(
+      this.leadingBangCount(),
+      2,
+      Math.max(0, cursorColumn - start),
+    );
   }
 }
 

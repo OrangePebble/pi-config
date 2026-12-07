@@ -39,22 +39,27 @@ in
   ];
 
   home.file = {
+    ".config/pi/settings.json".source = funcs.mkMutableConfigSymlink ./settings.json;
+    ".config/pi/models.json".source = funcs.mkMutableConfigSymlink ./models.jsonc;
+    ".config/pi/themes/carbonfox.json".source = funcs.mkMutableConfigSymlink ./theme.json;
+    ".config/pi/APPEND_SYSTEM.md".source = funcs.mkMutableConfigSymlink ./APPEND_SYSTEM.md;
+
     ".config/pi/extensions/pi-permission-system/config.json".source =
       funcs.mkMutableConfigSymlink ./permission-system-conf.jsonc;
-    ".config/pi/extensions/custom-footer.ts".source = funcs.mkMutableConfigSymlink ./custom-footer.ts;
-    ".config/pi/extensions/custom-editor.ts".source = funcs.mkMutableConfigSymlink ./custom-editor.ts;
-    ".config/pi/extensions/tmux-hover.ts".source = funcs.mkMutableConfigSymlink ./tmux-hover.ts;
-    ".config/pi/extensions/donsetch-fixes.ts".source = funcs.mkMutableConfigSymlink ./donsetch-fixes.ts;
-    ".config/pi/extensions/socket-server.ts".source = funcs.mkMutableConfigSymlink ./socket-server.ts;
-    ".config/pi/settings.json".source = funcs.mkMutableConfigSymlink ./settings.json;
     ".config/pi/cc-safety-net/policy.json".source = funcs.mkMutableConfigSymlink ./safety-net.json;
-    ".config/pi/models.json".source = funcs.mkMutableConfigSymlink ./models.jsonc;
-    ".config/pi/themes/carbonfox.json".source = funcs.mkMutableConfigSymlink ./carbonfox.json;
-    ".config/pi/APPEND_SYSTEM.md".source = funcs.mkMutableConfigSymlink ./APPEND_SYSTEM.md;
     ".config/donsetch/donsetch.toml".text = ''
       [browser]
       chromium_path = "${pkgs.chromium}/bin/chromium"
     '';
+
+    ".config/pi/extensions/custom-footer.ts".source =
+      funcs.mkMutableConfigSymlink ./extensions/custom-footer.ts;
+    ".config/pi/extensions/custom-editor.ts".source =
+      funcs.mkMutableConfigSymlink ./extensions/custom-editor.ts;
+    ".config/pi/extensions/tmux-hover.ts".source =
+      funcs.mkMutableConfigSymlink ./extensions/tmux-hover.ts;
+    ".config/pi/extensions/donsetch-fixes.ts".source =
+      funcs.mkMutableConfigSymlink ./extensions/donsetch-fixes.ts;
     ".config/pi/cell-actions".source = pkgs.fetchzip {
       extension = "tar.gz";
       url = "https://codeload.github.com/EJX537/pi-cell-actions/tar.gz/40149333828f33d77f5eb2d83c985514b4f5dc03";
