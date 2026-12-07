@@ -60,10 +60,7 @@ in
       funcs.mkMutableConfigSymlink ./extensions/tmux-hover.ts;
     ".config/pi/extensions/donsetch-fixes.ts".source =
       funcs.mkMutableConfigSymlink ./extensions/donsetch-fixes.ts;
-    ".config/pi/cell-actions".source = pkgs.fetchzip {
-      extension = "tar.gz";
-      url = "https://codeload.github.com/EJX537/pi-cell-actions/tar.gz/40149333828f33d77f5eb2d83c985514b4f5dc03";
-      hash = "sha256-oFCiXUjQ68uE68NGbDWfOY9KFDIRmW/ZaNIWChyCSBg=";
-    };
+    # Slop modified version of: https://github.com/EJX537/pi-cell-actions
+    ".config/pi/cell-actions".source = funcs.mkMutableConfigSymlink ./extensions/cell-actions;
   };
 }
