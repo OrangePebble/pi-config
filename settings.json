@@ -1,6 +1,7 @@
 {
   "packages": [
     "npm:@gotgenes/pi-permission-system@42.0.0",
+    "npm:cc-safety-net@2.8.1",
     "npm:donsetch@4.10.5",
     "npm:pi-scroll-speed@0.2.1"
   ],
@@ -23,7 +24,7 @@
   "theme": "carbonfox",
   "hideThinkingBlock": false,
   "enableInstallTelemetry": false,
-  "lastChangelogVersion": "1.5.0",
+  "lastChangelogVersion": "1.8.0",
   "enabledModels": [
     "github-copilot/gpt-6-luna",
     "github-copilot/gpt-6.1-sol"

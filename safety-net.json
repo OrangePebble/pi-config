@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "safety": {
+    "level": "strict"
+  },
+  "workflow": {
+    "worktree_mode": false
+  },
+  "secret_protection": {
+    "deny_paths": ["~/.ssh", "~/.gnupg", "~/.bash_history", "~/.zsh_history"]
+  }
+}
