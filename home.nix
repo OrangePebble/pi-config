@@ -30,7 +30,7 @@ in
     '')
 
     (writeShellScriptBin "donsetch" ''
-      exec ${lib.escapeShellArg "${piDir}/npm/node_modules/donsetch/binaries/donsetch"} "$@"
+      exec ${pkgs.nodejs}/bin/node ${lib.escapeShellArg "${piDir}/npm/node_modules/donsetch/bin/donsetch.js"} "$@"
     '')
 
     # CSV parsing toolkit and JSON processor for agent tools.
@@ -54,5 +54,10 @@ in
       [browser]
       chromium_path = "${pkgs.chromium}/bin/chromium"
     '';
+    ".config/pi/cell-actions".source = pkgs.fetchzip {
+      extension = "tar.gz";
+      url = "https://codeload.github.com/EJX537/pi-cell-actions/tar.gz/40149333828f33d77f5eb2d83c985514b4f5dc03";
+      hash = "sha256-oFCiXUjQ68uE68NGbDWfOY9KFDIRmW/ZaNIWChyCSBg=";
+    };
   };
 }

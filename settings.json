@@ -1,9 +1,12 @@
 {
   "packages": [
-    "npm:@gotgenes/pi-permission-system@42.0.0",
-    "npm:cc-safety-net@2.8.1",
-    "npm:donsetch@4.10.5",
+    "npm:@gotgenes/pi-permission-system@46.1.1",
+    "npm:cc-safety-net@2.9.1",
+    "npm:donsetch@5.7.9",
     "npm:pi-scroll-speed@0.2.1"
+  ],
+  "extensions": [
+    "./cell-actions/cell-actions/index.ts"
   ],
   "defaultTools": [
     "read",
@@ -31,6 +34,7 @@
   ],
   "extensionChangelogVersions": {
     "{\"source\":\"npm:@gotgenes/pi-permission-system@42.0.0\",\"scope\":\"user\"}": "42.0.0",
-    "{\"source\":\"npm:pi-scroll-speed@0.2.1\",\"scope\":\"user\"}": "0.2.1"
+    "{\"source\":\"npm:pi-scroll-speed@0.2.1\",\"scope\":\"user\"}": "0.2.1",
+    "{\"source\":\"npm:@gotgenes/pi-permission-system@46.1.1\",\"scope\":\"user\"}": "46.1.1"
   }
 }

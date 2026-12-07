@@ -140,13 +140,14 @@
     "external_directory": {
       "*": "ask",
       "/tmp/ai": "allow",
-      "/tmp/ai/*": "allow"
+      "/tmp/ai/*": "allow",
+      // These are read-only anyways.
+      "/nix/store": "allow",
+      "/nix/store/*": "allow"
     },
     "external_directory_read": {
       "/etc": "allow",
       "/etc/*": "allow",
-      "/nix/store": "allow",
-      "/nix/store/*": "allow",
       "/usr/share": "allow",
       "/usr/share/*": "allow",
       "~/.config/niri": "allow",
