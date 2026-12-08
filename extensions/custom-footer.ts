@@ -56,18 +56,14 @@ export default function (pi: ExtensionAPI) {
           const modelEffort = [model, effort].filter(Boolean).join(" · ");
 
           // Its `path` segment deliberately retains the full checkout path.
-          const path = ` ${ctx.cwd}`;
-          const left = `${modelEffort} | ${path}`;
+          const right = theme.fg("muted", `${ctx.cwd}  `);
 
           // Its `claude_context` segment, without the progress gauge.
           const context = ctx.getContextUsage();
           const contextText = context && context.tokens !== null
             ? `${formatTokens(context.tokens)}/${formatTokens(context.contextWindow)} (${Math.round(context.percent ?? 0)}%)`
             : "context unavailable";
-          const right = theme.fg(
-            "muted",
-            `${contextText} | \uf155${totalCost(ctx.sessionManager.getEntries()).toFixed(3)}`,
-          );
+          const left = `${modelEffort} | ${contextText} | \uf155${totalCost(ctx.sessionManager.getEntries()).toFixed(3)}`;
 
           const separator = theme.fg("muted", " | ");
           const separatorWidth = visibleWidth(separator);

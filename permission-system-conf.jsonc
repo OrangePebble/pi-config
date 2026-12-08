@@ -5,6 +5,7 @@
     "read": "allow",
     "write": "allow",
     "edit": "allow",
+    "ask_user": "allow",
     "open_for_user": "allow",
     "web_crawl": "allow",
     "web_fetch": "allow",

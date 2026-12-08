@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "model": "github-copilot/gpt-6-luna:low",
+  "maxTokens": 2112,
+  "maxLength": 60,
+  "refreshTurns": 0,
+  "timeoutMs": 30000
+}

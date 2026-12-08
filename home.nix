@@ -40,6 +40,12 @@ in
 
   home.file = {
     ".config/pi/settings.json".source = funcs.mkMutableConfigSymlink ./settings.json;
+    ".config/pi/session-title.json" = {
+      source = funcs.mkMutableConfigSymlink ./session-title.json;
+      force = true;
+    };
+    ".config/pi/extensions/session-title".source =
+      funcs.mkMutableConfigSymlink ./extensions/session-title;
     ".config/pi/models.json".source = funcs.mkMutableConfigSymlink ./models.jsonc;
     ".config/pi/themes/carbonfox.json".source = funcs.mkMutableConfigSymlink ./theme.json;
     ".config/pi/APPEND_SYSTEM.md".source = funcs.mkMutableConfigSymlink ./APPEND_SYSTEM.md;
