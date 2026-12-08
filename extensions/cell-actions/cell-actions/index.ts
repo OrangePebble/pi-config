@@ -35,6 +35,7 @@ import { type Component, compositeTuiLine, Markdown, TuiAltScreen, type TuiMouse
 import { componentHandleMouse, componentRender, layoutMouseDispatch, patch } from "../lib/pi-patcher/index.ts";
 import { type CellKind, cellActions } from "./actions.ts";
 import { CodeBlock, installCodeBlockSplit } from "./code-blocks.ts";
+import { installNavigation } from "./navigation.ts";
 import { ActionStrip } from "../lib/custom-tui/action-strip.ts";
 import { copyMarkdown, logicalLineUnit, logicalText } from "./markdown-source.ts";
 import { installSelectionSource, noteDecorated, registerColumnsSource, registerSelectionSource } from "./selection-source.ts";
@@ -202,18 +203,18 @@ function openMenu({ kind, actions: actionsOf, menu }: CellType, cell: Component,
 			state.closeMenu = undefined;
 			state.buttonHot = false;
 		})
-		.then((action) => action?.run())
+		.then((action) => action && !action.disabled?.() ? action.run() : undefined)
 		.then(
 			(message) => message && flash(message),
 			(error: unknown) => ui.notify(error instanceof Error ? error.message : String(error), "error"),
 		);
 }
 
-function builtIn(kind: CellKind): CellType {
-	return { kind, actions: (cell) => cellActions(kind, cell) };
-}
-
 export default function (pi: ExtensionAPI) {
+	const navigationActions = installNavigation(pi);
+	function builtIn(kind: CellKind): CellType {
+		return { kind, actions: (cell) => [...cellActions(kind, cell), ...navigationActions(kind, cell)] };
+	}
 	registerCell(UserMessageComponent.prototype, builtIn("user"));
 	registerCell(AssistantMessageComponent.prototype, builtIn("assistant"));
 	registerCell(ToolExecutionComponent.prototype, builtIn("tool"));

@@ -7,7 +7,7 @@ The original MIT [LICENSE](LICENSE) is retained.
 ## Local changes
 
 - Removed the **Run** action, its execution code and its shell-fence parser.
-  Transcript menus only copy content; they do not execute code blocks.
+  Transcript menus do not execute code blocks.
 - Put `⋯` flush against the left edge of every cell, including code blocks,
   with an extra trailing space. Menus open aligned with the button's left edge,
   clear of the scrollbar. Rendering, hit-testing and menu placement share
@@ -26,9 +26,30 @@ The original MIT [LICENSE](LICENSE) is retained.
   and restoring source tabs.
 - Table drags select text within one cell or rectangular ranges across cells.
   Double-click selects a cell; triple-click selects a row. Rectangles copy as TSV.
-- Hover messages, code blocks, tables or tool calls for copy menus. Tables offer
+- Hover messages, code blocks, tables or tool calls for action menus. Tables offer
   Markdown, TSV and CSV; tools offer input/output copies. Menus support arrow
   keys, Enter and Escape.
+- User, assistant and tool cells also offer **rewind** and **fork** when they map
+  to a session entry. Code, table and custom cells stay copy-only. Navigation
+  actions are dimmed and cannot be clicked or selected while the agent is busy;
+  copy actions remain enabled. Unfinished tools have disabled navigation actions.
+- Rewind uses Pi's `/tree` semantics: user messages return to the editor ready
+  to resend, while assistant messages and tool results are included in the active
+  branch. Fork creates a separate session with the same before/through behavior.
+  Rewind offers the same No summary, Summarize and Summarize with custom prompt
+  choices as `/tree`, respecting `branchSummary.skipPrompt`. Cancelling the custom
+  instructions returns to the summary choices; cancelling the selector does not
+  navigate or open `/tree`. Summarization shows an animated progress loader;
+  Escape aborts Pi's native branch summary and keeps the loader visible until
+  cancellation settles. Fork does not request a summary, matching Pi's native
+  fork behavior.
+  Neither action undoes file edits or shell-command effects. Later history is
+  retained. Targets are checked again against the active session and branch.
+  Live user cells are mapped through source-message timestamps, not displayed
+  text; restored cells use session-entry IDs. Reopen an unfinished tool's menu
+  after completion to enable its navigation actions.
+- `/cell-navigate` is the internal command bridge used by the menu to access Pi's
+  native navigation APIs; it does not send the action to the model.
 
 Selections require fullscreen mode. In tmux, `tmux-hover.ts` enables the mouse
 motion events needed for the button to appear.

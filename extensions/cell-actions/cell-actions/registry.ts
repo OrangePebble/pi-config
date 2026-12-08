@@ -11,6 +11,8 @@ import type { Component } from "@earendil-works/pi-tui";
 
 export interface CellAction {
 	label: string;
+	/** Evaluated live while the menu is open; disabled actions cannot be activated. */
+	disabled?: () => boolean;
 	/** Performs the action and returns the confirmation to flash. */
 	run(): Promise<string>;
 }
