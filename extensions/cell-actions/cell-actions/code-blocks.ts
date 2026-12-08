@@ -2,7 +2,7 @@
  * Top-level fenced code blocks in assistant messages render as their own `CodeBlock`
  * components instead of inside pi's `Markdown`; top-level tables likewise become
  * `TableBlock`s (tables.ts). That makes each block a cell of its own
- * (with its own button) and gives the extension control over how code is drawn.
+ * (with its own button), while code is drawn by pi's native Markdown renderer.
  *
  * Layers on `AssistantMessageComponent.updateContent` through pi-patch, inside mermaid's layer.
  * Mermaid fences are left in the Markdown for the mermaid extension (or pi's built-in
@@ -19,16 +19,9 @@ import {
 	type MarkdownTheme,
 	Marked,
 	Spacer,
-	sliceByColumn,
-	stripTerminalSequences,
-	truncateToWidth,
-	type TuiMouseEvent,
-	type TuiMouseEventResult,
 	visibleWidth,
 	wrapTextWithAnsi,
 } from "@earendil-works/pi-tui";
-import { moreCount } from "../lib/custom-tui/cell-chrome.ts";
-import { inactiveChip } from "../lib/custom-tui/chips.ts";
 import { type AssistantInternals, assistantUpdateContent, patch } from "../lib/pi-patcher/index.ts";
 import {
 	COPY_SELECTION,
@@ -60,38 +53,8 @@ const THEME = Symbol.for("pi-cell-actions/code-block-theme");
 const hooks = globalThis as typeof globalThis & { [THEME]?: ThemeSource };
 
 /**
- * Muted language chip and header rule, dim line numbers, a muted gutter bar and a dim
- * marker. Without a UI theme (tests, print mode) everything
- * falls back to the Markdown border colour.
- */
-interface Chrome {
-	chip: (text: string) => string;
-	rule: (text: string) => string;
-	number: (text: string) => string;
-	bar: (text: string) => string;
-	toggle: (text: string) => string;
-	mark: (text: string) => string;
-}
-
-function chrome(markdown: MarkdownTheme): Chrome {
-	const theme = hooks[THEME]?.();
-	if (!theme) {
-		const border = markdown.codeBlockBorder;
-		return { chip: (text) => border(text), rule: border, number: border, bar: border, toggle: border, mark: border };
-	}
-	return {
-		chip: (text) => inactiveChip(theme, text),
-		rule: (text) => theme.fg("borderMuted", text),
-		number: (text) => theme.fg("dim", text),
-		bar: (text) => theme.fg("borderMuted", text),
-		toggle: (text) => inactiveChip(theme, text),
-		mark: (text) => theme.fg("dim", text),
-	};
-}
-
-/**
  * Children each message component's split produced, by ordinal, so they survive rebuilds: code
- * blocks keep their expanded state, prose keeps Markdown's render and per-block caches. A prose
+ * blocks and prose keep Markdown's render and per-block caches. A prose
  * entry is reused only for the same source Markdown, whose padding, theme and options it copies.
  */
 interface Owned {
@@ -104,19 +67,12 @@ const owned = new WeakMap<object, Owned>();
 
 const lexer = new Marked();
 
-/** Blocks longer than this many source lines start collapsed. */
-const COLLAPSE_OVER = 20;
-/** Source lines a collapsed block shows; pi previews tool output the same way. */
-const PREVIEW_LINES = 10;
-
-/** A top-level fenced code block, drawn by this extension rather than pi's Markdown. */
+/** A top-level fenced code block with copy actions and pi's native Markdown rendering. */
 export class CodeBlock implements Component, SelectionSourced, ColumnsSourced {
 	code = "";
 	lang = "";
-	expanded = false;
 	private cache: { width: number; theme: Theme | undefined; lines: string[]; places: (RowPlace | undefined)[]; columns: ContentColumns[] } | undefined;
-	/** Rendered row of the expand/collapse chip, if the block is long enough to have one. */
-	private toggleRow: number | undefined;
+	private markdown: Markdown | undefined;
 
 	constructor(
 		private padX: number,
@@ -129,95 +85,63 @@ export class CodeBlock implements Component, SelectionSourced, ColumnsSourced {
 		this.lang = lang;
 		this.padX = padX;
 		this.theme = theme;
+		this.markdown = undefined;
 		this.cache = undefined;
 	}
 
 	invalidate(): void {
+		this.markdown?.invalidate();
 		this.cache = undefined;
 	}
 
-	handleMouse(event: TuiMouseEvent): TuiMouseEventResult | undefined {
-		if (event.type !== "click" || event.button !== "left" || event.y !== this.toggleRow) return undefined;
-		this.expanded = !this.expanded;
-		this.cache = undefined;
-		return { handled: true };
-	}
-
-	/** Place the menu immediately after the language chip, without covering its label. */
+	/** Align with every other cell's button at the left edge. */
 	[BUTTON_COLUMN](width: number): number | undefined {
-		const column = this.padX + (this.lang ? visibleWidth(` ${this.lang} `) : 0);
-		return column + BUTTON_WIDTH <= width - this.padX ? column : undefined;
+		return BUTTON_WIDTH <= width ? 0 : undefined;
 	}
 
-	/**
-	 * A muted header rule carrying the language (the cell button follows its label), then the
-	 * code behind a numbered gutter. Wrapped continuations get a blank gutter, so numbers
-	 * always mark source lines. Long blocks collapse to a preview with a chip to toggle them.
-	 */
+	/** Delegate all visual styling and wrapping to pi's Markdown component. */
 	render(width: number): string[] {
 		const uiTheme = hooks[THEME]?.();
 		if (this.cache?.width === width && this.cache.theme === uiTheme) return this.cache.lines;
-		const colour = chrome(this.theme);
-		const margin = " ".repeat(this.padX);
+		// A fence longer than any run in the source safely contains literal backticks.
+		let fenceLength = 3;
+		for (const match of this.code.matchAll(/`+/g)) fenceLength = Math.max(fenceLength, match[0].length + 1);
+		const fence = "`".repeat(fenceLength);
+		this.markdown ??= new Markdown(`${fence}${this.lang}\n${this.code}\n${fence}`, this.padX, 0, this.theme);
+		this.markdown.invalidate();
+		const lines = this.markdown.render(width);
 		const contentWidth = Math.max(1, width - this.padX * 2);
-		const pad = (line: string) => {
-			const padded = margin + line;
-			return padded + " ".repeat(Math.max(0, width - visibleWidth(padded)));
-		};
-
-		const caption = this.lang ? `${colour.chip(` ${this.lang} `)}${colour.rule("─")}` : "";
-		const header = truncateToWidth(caption + colour.rule("─".repeat(Math.max(0, contentWidth - visibleWidth(caption)))), contentWidth, "");
-
-		// Same tab normalisation as pi's Markdown, before highlighting so columns stay true.
-		const code = this.code.replace(/\t/g, "   ");
-		const body = this.theme.highlightCode
-			? this.theme.highlightCode(code, this.lang || undefined)
-			: code.split("\n").map((line) => this.theme.codeBlock(line));
-		const numberWidth = String(body.length).length;
-		const gutterWidth = numberWidth + 3;
-		const codeWidth = Math.max(1, contentWidth - gutterWidth);
-		const blankGutter = `${" ".repeat(numberWidth + 1)}${colour.bar("│")} `;
-
-		const collapsible = body.length > COLLAPSE_OVER;
-		const shown = collapsible && !this.expanded ? body.slice(0, PREVIEW_LINES) : body;
-
-		const lines = [pad(header)];
-		const places: (RowPlace | undefined)[] = [undefined];
-		// Only code is content: the language rule, the line numbers, the bar and the chip are chrome.
+		const indent = this.theme.codeBlockIndent ?? "  ";
 		const NONE: ContentColumns = { first: 0, end: 0 };
-		const columns: ContentColumns[] = [NONE];
+		const places: (RowPlace | undefined)[] = [];
+		const columns: ContentColumns[] = [];
+		// Opening fences can wrap too. Use the native token renderer for the logical lines
+		// so ANSI styles and word wrapping match the actual Markdown output exactly.
+		const renderer = this.markdown as unknown as {
+			renderToken(token: object, width: number, next: undefined): string[];
+		};
+		const logical = renderer.renderToken({ type: "code", text: this.code.replace(/\t/g, "   "), lang: this.lang }, contentWidth, undefined);
 		const units = sourceLines(this.code);
-		const codeCol = this.padX + gutterWidth;
-		shown.forEach((line, index) => {
-			const gutter = `${colour.number(String(index + 1).padStart(numberWidth))} ${colour.bar("│")} `;
-			const { parts, hang } = wrapCode(line, codeWidth);
-			parts.forEach((part, row) => {
-				lines.push(pad((row === 0 ? gutter : blankGutter) + part));
-				places.push(units[index] && { unit: units[index], col: codeCol + (row === 0 ? 0 : hang) });
-				columns.push({ first: codeCol, end: Math.max(codeCol, width - this.padX) });
+		logical.forEach((line, index) => {
+			wrapTextWithAnsi(line, contentWidth).forEach((_part, row) => {
+				const unit = index > 0 && index < logical.length - 1 ? units[index - 1] : undefined;
+				const col = this.padX + (row === 0 ? visibleWidth(indent) : 0);
+				places.push(unit && { unit, col });
+				columns.push(unit ? { first: col, end: Math.max(col, width - this.padX) } : NONE);
 			});
 		});
-		this.toggleRow = undefined;
-		if (collapsible) {
-			// A click opens the block; the expand key toggles tool output, not a message's code.
-			const label = this.expanded ? colour.toggle(" collapse ") : colour.mark(moreCount(body.length - shown.length));
-			this.toggleRow = lines.length;
-			lines.push(pad(blankGutter + label));
-			places.push(undefined);
-			columns.push(NONE);
-		}
 		this.cache = { width, theme: uiTheme, lines, places, columns };
 		return lines;
 	}
 
-	/** Selection source: the code under the selected lines, without gutter, hang or soft wraps. */
+	/** Selection source: code without fences, renderer indentation or soft wraps. */
 	[COPY_SELECTION](lines: readonly SelectedLine[], rendered: readonly string[]): string | undefined {
 		const places = this.cache?.places;
 		if (!places || places.length !== rendered.length) return undefined;
 		return copyRows(layRows(rendered, places), lines, "rendered");
 	}
 
-	/** A selection covers only the code: never the language rule, the gutter or the chip. */
+	/** A selection covers only code, never the opening and closing fences. */
 	[SELECTION_COLUMNS](line: number, rendered: readonly string[]): ContentColumns | undefined {
 		const columns = this.cache?.columns;
 		if (columns && columns.length === rendered.length) return columns[line];
@@ -246,21 +170,7 @@ function sourceLines(code: string): Unit[] {
 	});
 }
 
-/**
- * Wrap one highlighted source line, hanging continuation rows under its indentation so nested
- * code keeps its shape. When the indentation leaves less than half the width for code, the
- * line wraps flush instead: a deep hang would leave only a sliver per row.
- */
-function wrapCode(line: string, width: number): { parts: string[]; hang: number } {
-	const indent = /^ */.exec(stripTerminalSequences(line))?.[0].length ?? 0;
-	if (indent === 0 || indent > width / 2) return { parts: wrapTextWithAnsi(line, width), hang: 0 };
-	// The slice keeps the highlighter's styles from before the cut and every trailing reset.
-	const hang = " ".repeat(indent);
-	const parts = wrapTextWithAnsi(sliceByColumn(line, indent, Number.POSITIVE_INFINITY), width - indent).map((part) => hang + part);
-	return { parts, hang: indent };
-}
-
-/** `theme` supplies the UI theme for block chrome; it is read on every render, so theme switches apply. */
+/** Read the live UI theme on every render so theme switches invalidate the code cache. */
 export function installCodeBlockSplit(theme: ThemeSource): void {
 	hooks[THEME] = theme;
 	patch(assistantUpdateContent, {

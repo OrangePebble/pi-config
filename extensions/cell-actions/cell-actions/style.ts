@@ -1,8 +1,8 @@
 import type { Component } from "@earendil-works/pi-tui";
 
-/** Hover button at the left edge, or after a code block's language label. */
-export const BUTTON_TEXT = " ⋯ ";
-export const BUTTON_WIDTH = 3;
+/** Hover button at the left edge, with an extra trailing space. */
+export const BUTTON_TEXT = " ⋯  ";
+export const BUTTON_WIDTH = 4;
 
 /** Stable across /reload, including code blocks created by an older module copy. */
 export const BUTTON_COLUMN = Symbol.for("pi-cell-actions/button-column");

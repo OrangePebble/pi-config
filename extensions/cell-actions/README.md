@@ -8,12 +8,13 @@ The original MIT [LICENSE](LICENSE) is retained.
 
 - Removed the **Run** action, its execution code and its shell-fence parser.
   Transcript menus only copy content; they do not execute code blocks.
-- Put `⋯` flush against the left edge of non-code cells, and immediately after
-  the language chip on code blocks. Menus open aligned with the button's left
-  edge, clear of the scrollbar. Rendering, hit-testing and menu placement share
-  `buttonColumn()` in `cell-actions/style.ts`. Hide the button if it cannot fit
-  without covering the language label.
-- Use a muted language chip and header rule instead of the solid accent colors.
+- Put `⋯` flush against the left edge of every cell, including code blocks,
+  with an extra trailing space. Menus open aligned with the button's left edge,
+  clear of the scrollbar. Rendering, hit-testing and menu placement share
+  `buttonColumn()` in `cell-actions/style.ts`. Hide the button if it cannot fit.
+- Render code blocks with Pi's native Markdown component: standard fences,
+  indentation, syntax highlighting and wrapping, without custom headers, line
+  numbers, gutters or collapsed previews.
 - Skip leading unpainted spacers, but include the block's styled top-padding row,
   so the button sits at the top inside the block rather than on its first text row.
   Hit-testing uses the same rendered row.
@@ -21,7 +22,7 @@ The original MIT [LICENSE](LICENSE) is retained.
 ## Features
 
 - Wrapped paragraph selections copy without terminal-wrap newlines.
-- Code selections copy without gutters or line numbers, rejoining wrapped lines
+- Code selections omit fences and renderer indentation, rejoining wrapped lines
   and restoring source tabs.
 - Table drags select text within one cell or rectangular ranges across cells.
   Double-click selects a cell; triple-click selects a row. Rectangles copy as TSV.

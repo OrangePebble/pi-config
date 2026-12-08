@@ -1,6 +1,6 @@
 /**
  * cell-actions — hover a transcript cell in fullscreen mode to show a `⋯` button in its
- * left edge (after the language label for code); click it to open copy actions.
+ * left edge for every cell; click it to open copy actions.
  *
  * pi has no decorator API for built-in transcript components, so this patches `render` and
  * `handleMouse` on the exported component prototypes. pi-tui has no enter/leave events
