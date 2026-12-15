@@ -33,7 +33,6 @@ in
       exec ${pkgs.nodejs}/bin/node ${lib.escapeShellArg "${piDir}/npm/node_modules/donsetch/bin/donsetch.js"} "$@"
     '')
 
-    # CSV parsing toolkit and JSON processor for agent tools.
     qsv
     jq
   ];
