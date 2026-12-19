@@ -1,0 +1,11 @@
+{
+  "$schema": "https://pi.dev/schemas/mcp.schema.json",
+  "mcpServers": {
+    "freecad": {
+      "command": "freecad-mcp",
+      "args": ["--only-text-feedback"],
+      "exposure": "direct",
+      "description": "Inspect and modify the running FreeCAD session using Python, CAD operations, and screenshots."
+    }
+  }
+}

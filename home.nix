@@ -33,12 +33,24 @@ in
       exec ${pkgs.nodejs}/bin/node ${lib.escapeShellArg "${piDir}/npm/node_modules/donsetch/bin/donsetch.js"} "$@"
     '')
 
+    (writeShellScriptBin "freecad-mcp" ''
+      export UV_PROJECT_ENVIRONMENT=${lib.escapeShellArg "${config.xdg.cacheHome}/freecad-mcp/venv"}
+      export UV_PYTHON_DOWNLOADS=never
+      exec ${pkgs.uv}/bin/uv run --frozen --no-dev \
+        --project ${inputs.freecad-mcp} \
+        --python ${pkgs.python313}/bin/python3 \
+        freecad-mcp "$@"
+    '')
+
     qsv
     jq
   ];
 
+  home.shellAliases.pi = "${pkgs.bash}/bin/bash ${lib.escapeShellArg (funcs.relativeToAbsoluteConfigPath ./launch.sh)}";
+
   home.file = {
     ".config/pi/settings.json".source = funcs.mkMutableConfigSymlink ./settings.json;
+    ".config/pi/mcp.json".source = funcs.mkMutableConfigSymlink ./mcp.json;
     ".config/pi/session-title.json" = {
       source = funcs.mkMutableConfigSymlink ./session-title.json;
       force = true;
