@@ -13,7 +13,8 @@
     "read",
     "bash",
     "edit",
-    "write"
+    "write",
+    "codemode"
   ],
   "defaultProvider": "github-copilot",
   "defaultModel": "gpt-6-luna",
