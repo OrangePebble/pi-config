@@ -9,13 +9,7 @@
   "extensions": [
     "./cell-actions/cell-actions/index.ts"
   ],
-  "defaultTools": [
-    "read",
-    "bash",
-    "edit",
-    "write",
-    "codemode"
-  ],
+  "defaultTools": ["+codemode"],
   "defaultProvider": "github-copilot",
   "defaultModel": "gpt-6-luna",
   "tuiMode": "fullscreen",
